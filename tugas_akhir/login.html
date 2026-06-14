@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - BSC COMPUTER</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 1);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 116, 217, 0.08); 
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #7ad3ff 0%, #fffbba 100%);
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .brand-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            color: #0c3c5d; 
+        }
+
+        .form-control {
+            height: 55px;
+            border-radius: 12px;
+            border: 1px solid #e1e8ed; 
+            padding-left: 20px;
+            margin-bottom: 1.2rem;
+            font-size: 0.9rem;
+            background-color: #f9fcff;
+        }
+
+        .btn-login {
+            height: 55px;
+            background: linear-gradient(135deg, #7ad3ff 0%, #4facfe 100%);
+            color: #fff;
+            border-radius: 12px;
+            width: 100%;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #4facfe 0%, #7ad3ff 100%);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            color: #fff;
+        }
+
+        .footer-links {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container d-flex justify-content-center">
+        <div class="login-card">
+            <h1 class="brand-title">BSC COMPUTER</h1>
+            
+            <form id="loginForm">
+                <div class="mb-3">
+                    <input type="text" id="username" class="form-control" placeholder="Masukkan Username" required>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="password" class="form-control" placeholder="Masukkan Password" required>
+                </div>
+                <button type="submit" class="btn btn-login">Masuk Sekarang</button>
+            </form>
+
+            <div class="footer-links">
+                <a href="#" class="text-decoration-none fw-bold" data-bs-toggle="modal" data-bs-target="#modalLupaPassword">Lupa Password?</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalLupaPassword" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold">Pemulihan Akun</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Pertanyaan Keamanan: Siapa nama pemiliknya?</label>
+                        <input type="text" id="jawabanKeamanan" class="form-control" placeholder="Masukkan jawaban kunci">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Password Baru</label>
+                        <input type="password" id="newPassword" class="form-control" placeholder="Masukkan password baru">
+                    </div>
+                    <button class="btn btn-login" onclick="resetPassword()">RESET PASSWORD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. Inisialisasi basis data kredensial statis ke LocalStorage
+        if (!localStorage.getItem('listUserAuth')) {
+            const daftarAkun = [
+                { user: "admin", pass: "admin123", role: "Admin", username: "Raynaldi" },
+                { user: "teknisi", pass: "teknisi123", role: "Teknisi", username: "Staff Teknisi" }
+            ];
+            localStorage.setItem('listUserAuth', JSON.stringify(daftarAkun));
+        }
+
+        // 2. Prosedur Autentikasi Form Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userInput = document.getElementById('username').value.trim();
+            const passInput = document.getElementById('password').value;
+            const daftarAkun = JSON.parse(localStorage.getItem('listUserAuth'));
+
+            // Verifikasi kecocokan kredensial pengguna
+            const akunDitemukan = daftarAkun.find(a => a.user.toLowerCase() === userInput.toLowerCase() && a.pass === passInput);
+
+            if (akunDitemukan) {
+                // Simpan token sesi aktif ke dalam local storage
+                localStorage.setItem('sessionUser', JSON.stringify(akunDitemukan));
+                alert("Login Berhasil! Selamat datang " + akunDitemukan.username);
+                
+                // Dialihkan ke beranda modul utama tracking data servis laptop
+                window.location.href = "dtservice.html"; 
+            } else {
+                alert("Username atau Password salah! Periksa kembali entri Anda.");
+            }
+        });
+
+        // 3. Prosedur Reset Kredensial via Kunci Verifikasi
+        function resetPassword() {
+            const jawaban = document.getElementById('jawabanKeamanan').value.trim();
+            const passwordBaru = document.getElementById('newPassword').value;
+            const usernameInput = document.getElementById('username').value.trim(); 
+            const kunciKeamanan = "hamzah"; // Kunci verifikasi pencocokan jawaban data kependudukan
+
+            if (!usernameInput) {
+                alert("Silakan isi field 'Username' di formulir utama terlebih dahulu sebelum melakukan reset!");
+                return;
+            }
+
+            if (jawaban.toLowerCase() === kunciKeamanan) {
+                let daftarAkun = JSON.parse(localStorage.getItem('listUserAuth'));
+                let index = daftarAkun.findIndex(a => a.user.toLowerCase() === usernameInput.toLowerCase());
+
+                if (index !== -1) {
+                    if (passwordBaru.length >= 3) {
+                        daftarAkun[index].pass = passwordBaru;
+                        localStorage.setItem('listUserAuth', JSON.stringify(daftarAkun));
+                        alert("Password untuk akun '" + usernameInput + "' berhasil diubah! Silakan login kembali.");
+                        window.location.reload(); 
+                    } else {
+                        alert("Gagal! Komposisi password baru minimal harus terdiri dari 3 karakter.");
+                    }
+                } else {
+                    alert("Akun username '" + usernameInput + "' tidak terdaftar dalam sistem!");
+                }
+            } else {
+                alert("Verifikasi Gagal! Jawaban pertanyaan keamanan salah.");
+            }
+        }
+    </script>
+</body>
+</html>

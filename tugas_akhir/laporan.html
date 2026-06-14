@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --accent-color: #4facfe;
+            --bg-light: #f8fafc;
+            --text-dark: #0c3c5d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .top-bar {
+            background-color: #000;
+            color: white;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 80px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            z-index: 1020;
+        }
+
+        .nav-link {
+            padding: 12px 25px;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: #f0f7ff;
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 100px 30px 40px;
+        }
+
+        .report-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+            transition: transform 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .income-text {
+            color: #198754;
+            font-weight: 800;
+        }
+
+        .btn-filter {
+            background: #000;
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 8px 20px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .nav-link span { display: none; }
+            .main-wrapper { margin-left: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-bar">
+        <div class="fw-800">BSC COM</div>
+        <div class="small fw-bold" id="userDisplayProfile">RAYNALDI / REPORTS</div>
+    </nav>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link active"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="login.html" class="nav-link text-danger fw-bold"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="container-fluid">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-800 m-0">Ringkasan Laporan</h2>
+                    <p class="text-muted small">Analisis pendapatan, performa servis, dan nilai investasi stok BSC COM.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <input type="month" id="inputBulan" class="form-control rounded-3" value="2026-05">
+                    <button class="btn btn-filter shadow-sm" onclick="buildLaporanRealTime()">Filter</button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card report-card p-4">
+                        <div class="text-muted small fw-bold mb-1">TOTAL PENDAPATAN SISI SERVIS</div>
+                        <h2 class="income-text m-0" id="boxTotalPendapatan">Rp 0</h2>
+                        <small class="text-success fw-bold mt-2"><i class="bi bi-arrow-up"></i> Real-time data omset</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card report-card p-4">
+                        <div class="text-muted small fw-bold mb-1">TOTAL SERVIS BERHASIL</div>
+                        <h2 class="fw-800 m-0 text-primary" id="boxUnitSelesai">0 Unit</h2>
+                        <small class="text-muted fw-bold mt-2">Dari seluruh antrean selesai</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card report-card p-4">
+                        <div class="text-muted small fw-bold mb-1">TOTAL INVESTASI ASET STOK</div>
+                        <h2 class="fw-800 m-0 text-danger" id="boxTotalAsetStok">Rp 0</h2>
+                        <small class="text-muted fw-bold mt-2" id="infoTotalItemStok">Dari 0 jenis komponen aktif</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card report-card overflow-hidden">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 fw-bold">Rincian Transaksi & Inventaris Gabungan</h5>
+                    <button class="btn btn-sm btn-outline-dark" onclick="exportLaporanExcel()"><i class="bi bi-file-earmark-excel me-1"></i> Cetak Excel Laporan</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="small text-muted text-uppercase">
+                                <th class="ps-4 py-3">Kode / Tiket</th>
+                                <th class="py-3">Tanggal Masuk</th>
+                                <th class="py-3">Nama Pelanggan / Barang</th>
+                                <th class="py-3">Unit Hardware / Kategori</th>
+                                <th class="py-3">Klasifikasi Modul</th>
+                                <th class="py-3 text-center">Status / Stok</th>
+                                <th class="py-3 text-end pe-4">Nilai Transaksi / Aset</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laporanTabelBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Fungsi proteksi halaman & validasi hak akses
+        function checkSessionAccess() {
+            const session = JSON.parse(localStorage.getItem('sessionUser'));
+
+            if (!session) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Atur nama & status di Top Bar navbar
+            if (session.username && session.role) {
+                document.getElementById('userDisplayProfile').innerText = `${session.username} / ${session.role} REPORTS`.toUpperCase();
+            }
+
+            // KICK JIKA TEKNISI: Blokir akses langsung halaman laporan keuangan untuk Teknisi
+            if (session.role === 'Teknisi') {
+                alert("Akses Ditolak! Halaman laporan hanya boleh dibuka oleh Owner / Admin.");
+                window.location.href = "dtservice.html";
+            }
+        }
+
+        // Fungsi Memproses data LocalStorage menjadi resume real-time
+        function buildLaporanRealTime() {
+            const tabelBody = document.getElementById('laporanTabelBody');
+            const inputBulan = document.getElementById('inputBulan').value;
+            tabelBody.innerHTML = ""; 
+
+            let listLaptop = JSON.parse(localStorage.getItem('dataServiceLaptop')) || [];
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+
+            let kalkulasiPendapatan = 0;
+            let kalkulasiUnitSelesai = 0;
+            let kalkulasiAsetStok = 0;
+
+            function isSesuaiBulan(tgl) {
+                let tglData = tgl ? tgl.substring(0, 7) : "2026-05"; 
+                return tglData === inputBulan;
+            }
+
+            // 1. Pemrosesan & Render Baris Transaksi LAPTOP
+            listLaptop.forEach(function(item) {
+                if (!isSesuaiBulan(item.tanggal)) return;
+
+                let biayaJasa = parseInt(item.biayaJasa) || 150000;
+                let biayaPart = parseInt(item.biayaPart) || 75000;
+                let totalTransaksi = biayaJasa + biayaPart;
+
+                kalkulasiPendapatan += totalTransaksi;
+                if (item.status === "Selesai") {
+                    kalkulasiUnitSelesai++;
+                }
+
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+
+                let rowHTML = `
+                    <tr>
+                        <td class="ps-4 fw-bold text-secondary">${item.tiket || '#LPT-2026'}</td>
+                        <td class="fw-bold text-muted">${tglDisplay}</td>
+                        <td><strong>${item.nama}</strong><br><small class="text-muted">WhatsApp: ${item.whatsapp}</small></td>
+                        <td>${item.unit}</td>
+                        <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3">Service Laptop</span></td>
+                        <td class="text-center"><span class="badge ${item.status === 'Selesai' ? 'bg-success' : 'bg-warning text-dark'}">${item.status}</span></td>
+                        <td class="text-end pe-4 fw-bold text-success">Rp ${totalTransaksi.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+                tabelBody.innerHTML += rowHTML;
+            });
+
+            // 2. Pemrosesan & Render Baris Transaksi KOMPUTER (PC)
+            listPC.forEach(function(item) {
+                if (!isSesuaiBulan(item.tanggal)) return;
+
+                let biayaJasa = parseInt(item.biayaJasa) || 150000;
+                let biayaPart = parseInt(item.biayaPart) || 100000;
+                let totalTransaksi = biayaJasa + biayaPart;
+
+                kalkulasiPendapatan += totalTransaksi;
+                if (item.status === "Selesai") {
+                    kalkulasiUnitSelesai++;
+                }
+
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+
+                let rowHTML = `
+                    <tr>
+                        <td class="ps-4 fw-bold text-secondary">${item.antrean || '#PC-2026'}</td>
+                        <td class="fw-bold text-muted">${tglDisplay}</td>
+                        <td><strong>${item.pemilik}</strong><br><small class="text-muted">Kategori: ${item.kategori}</small></td>
+                        <td>${item.unit}</td>
+                        <td><span class="badge bg-info-subtle text-info border border-info-subtle px-3">Service Komputer</span></td>
+                        <td class="text-center"><span class="badge ${item.status === 'Selesai' ? 'bg-success' : 'bg-secondary'}">${item.status}</span></td>
+                        <td class="text-end pe-4 fw-bold text-success">Rp ${totalTransaksi.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+                tabelBody.innerHTML += rowHTML;
+            });
+
+            // 3. Pemrosesan & Render Baris STOK BARANG GUDANG SPAREPART
+            listStok.forEach(function(item) {
+                if (!isSesuaiBulan(item.tanggal)) return;
+
+                let jumlahStok = parseInt(item.stok) || 0;
+                let hargaMurni = parseInt(String(item.harga).replace(/[^0-9]/g, '')) || 0;
+                let totalNilaiAset = jumlahStok * hargaMurni;
+
+                kalkulasiAsetStok += totalNilaiAset;
+
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+
+                let rowHTML = `
+                    <tr>
+                        <td class="ps-4 fw-bold text-danger">${item.kode}</td>
+                        <td class="fw-bold text-muted">${tglDisplay}</td>
+                        <td><strong>${item.nama}</strong><br><small class="text-muted">Catatan: ${item.catatan || '-'}</small></td>
+                        <td>${item.kategori}</td>
+                        <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3">Stok Gudang</span></td>
+                        <td class="text-center fw-bold text-dark">${jumlahStok} Unit</td>
+                        <td class="text-end pe-4 fw-bold text-danger">Rp ${totalNilaiAset.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+                tabelBody.innerHTML += rowHTML;
+            });
+
+            // Fallback baris jika tabel kosong sama sekali
+            if (tabelBody.innerHTML.trim() === "") {
+                tabelBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data operasional pada bulan yang dipilih.</td></tr>';
+            }
+
+            // Perbarui Widget Box Atas secara Dinamis
+            document.getElementById('boxTotalPendapatan').innerText = "Rp " + kalkulasiPendapatan.toLocaleString('id-ID');
+            document.getElementById('boxUnitSelesai').innerText = kalkulasiUnitSelesai + " Unit";
+            document.getElementById('boxTotalAsetStok').innerText = "Rp " + kalkulasiAsetStok.toLocaleString('id-ID');
+            document.getElementById('infoTotalItemStok').innerText = `Dari ${listStok.length} jenis komponen aktif`;
+        }
+
+        // Fungsi Ekstrak gabungan laporan terfilter menjadi Excel spreadsheet
+        function exportLaporanExcel() {
+            let listLaptop = JSON.parse(localStorage.getItem('dataServiceLaptop')) || [];
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+            const inputBulan = document.getElementById('inputBulan').value;
+            
+            let gabunganLaporan = [];
+
+            function isSesuaiBulan(tgl) {
+                let tglData = tgl ? tgl.substring(0, 7) : "2026-05"; 
+                return tglData === inputBulan;
+            }
+
+            listLaptop.forEach(item => {
+                if (!isSesuaiBulan(item.tanggal)) return;
+                let total = (parseInt(item.biayaJasa) || 150000) + (parseInt(item.biayaPart) || 75000);
+                gabunganLaporan.push({
+                    "Kode / Tiket": item.tiket,
+                    "Tanggal Masuk": item.tanggal || "-",
+                    "Nama Pelanggan / Barang": item.nama,
+                    "Unit / Kategori": item.unit,
+                    "Klasifikasi Laporan": "Service Laptop",
+                    "Status / Stok": item.status,
+                    "Nilai Transaksi / Aset": "Rp " + total.toLocaleString('id-ID')
+                });
+            });
+
+            listPC.forEach(item => {
+                if (!isSesuaiBulan(item.tanggal)) return;
+                let total = (parseInt(item.biayaJasa) || 150000) + (parseInt(item.biayaPart) || 100000);
+                gabunganLaporan.push({
+                    "Kode / Tiket": item.antrean,
+                    "Tanggal Masuk": item.tanggal || "-",
+                    "Nama Pelanggan / Barang": item.pemilik,
+                    "Unit / Kategori": item.unit,
+                    "Klasifikasi Laporan": "Service Komputer",
+                    "Status / Stok": item.status,
+                    "Nilai Transaksi / Aset": "Rp " + total.toLocaleString('id-ID')
+                });
+            });
+
+            listStok.forEach(item => {
+                if (!isSesuaiBulan(item.tanggal)) return;
+                let jumlahStok = parseInt(item.stok) || 0;
+                let hargaMurni = parseInt(String(item.harga).replace(/[^0-9]/g, '')) || 0;
+                let totalNilaiAset = jumlahStok * hargaMurni;
+                gabunganLaporan.push({
+                    "Kode / Tiket": item.kode,
+                    "Tanggal Masuk": item.tanggal || "-",
+                    "Nama Pelanggan / Barang": item.nama,
+                    "Unit / Kategori": item.kategori,
+                    "Klasifikasi Laporan": "Aset Stok Barang",
+                    "Status / Stok": jumlahStok + " Unit",
+                    "Nilai Transaksi / Aset": "Rp " + totalNilaiAset.toLocaleString('id-ID')
+                });
+            });
+
+            if (gabunganLaporan.length === 0) {
+                alert("Tidak ada data operasional pada bulan pilihan yang dapat di-export!");
+                return;
+            }
+
+            let worksheet = XLSX.utils.json_to_sheet(gabunganLaporan);
+            let workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Konsolidasi");
+            XLSX.writeFile(workbook, `Laporan_Konsolidasi_BSC_COM_${inputBulan}.xlsx`);
+        }
+
+        // Jalankan semua modul proteksi dan render data saat halaman dimuat
+        window.onload = function() {
+            checkSessionAccess();
+            buildLaporanRealTime();
+        };
+    </script>
+</body>
+</html>

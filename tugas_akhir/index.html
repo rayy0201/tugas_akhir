@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-bg: #ffffff;
+            --main-bg: #f0f9ff;
+            --accent-blue: #4facfe;
+            --text-dark: #0c3c5d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--main-bg);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .top-nav {
+            background-color: #000;
+            color: white;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            letter-spacing: 1px;
+            font-size: 1.2rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Sidebar Custom */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 80px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            z-index: 999;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            margin: 5px 0;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: #f0f7ff;
+            color: var(--accent-blue);
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 100px 40px 40px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-text {
+            font-size: 6rem;
+            font-weight: 900;
+            color: #000;
+            opacity: 0.9;
+            letter-spacing: -2px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 0.9; transform: scale(1); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .nav-link span { display: none; }
+            .main-content { margin-left: 70px; }
+            .hero-text { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="brand-name">BSC COM</div>
+        <div class="h5 m-0 d-none d-md-block">Dashboard</div>
+        <div class="user-profile">
+            <i class="bi bi-person-circle fs-4"></i>
+            <span id="displayUsername">RAYNALDI</span>
+        </div>
+    </nav>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link">
+                <i class="bi bi-laptop"></i> <span>Data Service Laptop</span>
+            </a>
+            <a href="dtservicekomputer.html" class="nav-link">
+                <i class="bi bi-pc-display"></i> <span>Data Service Komputer</span>
+            </a>
+            <a href="invoice.html" class="nav-link">
+                <i class="bi bi-receipt"></i> <span>Invoice</span>
+            </a>
+            <a href="stok_barang.html" class="nav-link">
+                <i class="bi bi-box-seam"></i> <span>Stok Barang</span>
+            </a>
+            <a href="laporan.html" class="nav-link">
+                <i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span>
+            </a>
+            <a href="login.html" class="nav-link text-danger fw-bold">
+                <i class="bi bi-box-arrow-left"></i> <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="text-center">
+            <h1 class="hero-text">BSC COM</h1>
+            <p class="text-muted fw-bold" style="letter-spacing: 5px;">SISTEM MANAJEMEN SERVICE</p>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ambil sesi user yang sedang login
+        const session = JSON.parse(localStorage.getItem('sessionUser'));
+
+        // Cek jika tidak ada sesi (belum login), tendang ke login.html
+        if (!session) {
+            window.location.href = "login.html";
+        } else {
+            // Mengubah nama profil secara dinamis berdasarkan data login jika tersedia
+            if (session.username) {
+                document.getElementById('displayUsername').innerText = session.username;
+            }
+        }
+
+        // Jika Role adalah 'Teknisi', sembunyikan menu tertentu
+        if (session && session.role === 'Teknisi') {
+            // Sembunyikan menu 'Laporan'
+            const menuLaporan = document.querySelector('a[href="laporan.html"]');
+            if (menuLaporan) {
+                menuLaporan.style.display = 'none';
+            }
+            
+            // Sembunyikan menu 'Invoice'
+            const menuInvoice = document.querySelector('a[href="invoice.html"]');
+            if (menuInvoice) {
+                menuInvoice.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

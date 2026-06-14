@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Service Laptop - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --sidebar-width: 260px; --accent-color: #4facfe; --bg-light: #f0f9ff; --text-dark: #0c3c5d; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-dark); margin: 0; }
+        .top-bar { background-color: #000; color: white; padding: 0 30px; display: flex; justify-content: space-between; align-items: center; height: 60px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: fixed; top: 0; width: 100%; z-index: 1030; }
+        .brand-section { font-weight: 800; letter-spacing: 1px; font-size: 1.2rem; }
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; top: 0; left: 0; padding-top: 80px; box-shadow: 2px 0 15px rgba(0,0,0,0.05); z-index: 1020; }
+        .nav-link { padding: 12px 25px; color: var(--text-dark); font-weight: 600; display: flex; align-items: center; gap: 15px; text-transform: uppercase; font-size: 0.85rem; border-left: 4px solid transparent; }
+        .nav-link:hover, .nav-link.active { background-color: #f0f7ff; color: var(--accent-color); border-left: 4px solid var(--accent-color); }
+        .main-wrapper { margin-left: var(--sidebar-width); padding: 100px 30px 40px; }
+        .stat-card { border: none; border-radius: 15px; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .table-container { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 116, 217, 0.05); }
+        .btn-add { background: linear-gradient(135deg, #7ad3ff 0%, #4facfe 100%); border: none; border-radius: 10px; font-weight: 700; padding: 10px 25px; transition: all 0.3s; }
+        .badge-status { font-size: 0.75rem; padding: 6px 12px; border-radius: 20px; font-weight: 700; }
+        @media (max-width: 768px) { .sidebar { width: 70px; } .nav-link span { display: none; } .main-wrapper { margin-left: 70px; } }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="brand-section">BSC COM</div>
+        <div class="d-flex align-items-center gap-3"><span class="fw-bold d-none d-md-inline">RAYNALDI</span><i class="bi bi-person-circle fs-4"></i></div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link active"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="login.html" class="nav-link text-danger fw-bold"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="container-fluid">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5">
+                <div><h2 class="fw-800 mb-1">Manajemen Service Laptop</h2><p class="text-muted mb-0">Daftar perbaikan unit laptop pelanggan aktif.</p></div>
+                <a href="tdatalaptop.html"><button class="btn btn-add text-white mt-3 mt-md-0"><i class="bi bi-plus-circle me-2"></i>TAMBAH DATA BARU</button></a>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-4 text-center"><div class="text-muted small fw-bold mb-2">DALAM PROSES</div><h2 class="fw-800 text-warning m-0" id="statProses">00 Unit</h2></div></div>
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-4 text-center"><div class="text-muted small fw-bold mb-2">SIAP DIAMBIL</div><h2 class="fw-800 text-success m-0" id="statSelesai">00 Unit</h2></div></div>
+                <div class="col-md-4"><div class="card stat-card shadow-sm p-4 text-center"><div class="text-muted small fw-bold mb-2">TOTAL HARI INI</div><h2 class="fw-800 text-primary m-0" id="statTotal">00 Unit</h2></div></div>
+            </div>
+
+            <div class="table-container">
+                <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 fw-bold">Data Antrean</h5>
+                    <div class="input-group" style="width: 250px;">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" id="inputCari" class="form-control border-start-0 ps-0" placeholder="Cari Pelanggan...">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small">
+                                <th class="ps-4 py-3">NO TIKET</th>
+                                <th class="py-3">TANGGAL MASUK</th>
+                                <th class="py-3">PELANGGAN</th>
+                                <th class="py-3">UNIT</th>
+                                <th class="py-3">KENDALA</th>
+                                <th class="py-3">TOTAL BIAYA</th>
+                                <th class="py-3 text-center">STATUS</th>
+                                <th class="py-3 text-center">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 15px;">
+                <div class="modal-header border-0 pt-4 px-4">
+                    <h5 class="fw-bold m-0" style="color: var(--text-dark);">Edit Status & Data Antrean</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body px-4 pb-4">
+                    <form id="editForm">
+                        <input type="hidden" id="editIndex">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Nomor Tiket</label>
+                            <input type="text" id="editTiket" class="form-control bg-light" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Tanggal Masuk</label>
+                            <input type="date" id="editTanggal" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Nama Pelanggan</label>
+                            <input type="text" id="editNama" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Unit Laptop</label>
+                            <input type="text" id="editUnit" class="form-control" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Biaya Jasa (Rp)</label>
+                                <input type="number" id="editBiayaJasa" class="form-control" placeholder="Contoh: 150000" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Biaya Sparepart (Rp)</label>
+                                <input type="number" id="editBiayaPart" class="form-control" placeholder="Contoh: 75000" min="0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Status Perbaikan</label>
+                            <select id="editStatus" class="form-select">
+                                <option value="Dikerjakan">Dikerjakan</option>
+                                <option value="Antre">Antre</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold" style="background: var(--accent-color); border: none;">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const session = JSON.parse(localStorage.getItem('sessionUser'));
+        if (!session) window.location.href = "login.html";
+
+        function initData() {
+            if (!localStorage.getItem('dataServiceLaptop')) {
+                localStorage.setItem('dataServiceLaptop', JSON.stringify([
+                    { tiket: "#LPT-2026-001", tanggal: "2026-05-04", nama: "Andi Wijaya", whatsapp: "0812xxxx", unit: "Lenovo Legion 5", kendala: "Upgrade RAM & Cleaning", biayaJasa: 150000, biayaPart: 75000, status: "Dikerjakan" },
+                    { tiket: "#LPT-2026-002", tanggal: "2026-05-05", nama: "Santi Putri", whatsapp: "0856xxxx", unit: "Acer Swift 3", kendala: "Layar Bergaris (LCD)", biayaJasa: 150000, biayaPart: 550000, status: "Selesai" }
+                ]));
+            }
+            loadData();
+        }
+
+        function loadData() {
+            document.getElementById('inputCari').value = "";
+            const tabelBody = document.getElementById('tabelBody');
+            tabelBody.innerHTML = "";
+            let list = JSON.parse(localStorage.getItem('dataServiceLaptop')) || [];
+            
+            list.forEach(function(item, index) {
+                let total = parseInt(item.biayaJasa || 0) + parseInt(item.biayaPart || 0);
+                let formatTotalBiaya = "Rp " + total.toLocaleString('id-ID');
+                
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+
+                let aksi = `<button class="btn btn-sm btn-outline-primary me-1" onclick="bukaModalEdit(${index})" title="Edit Data"><i class="bi bi-pencil-square"></i></button>
+                            <button class="btn btn-sm btn-outline-dark me-1" onclick="cetakNota(${index})" title="Cetak Invoice"><i class="bi bi-printer"></i></button>`;
+                if (session.role === 'Admin') aksi += `<button class="btn btn-sm btn-outline-danger" onclick="hapusData(${index})" title="Hapus Data"><i class="bi bi-trash"></i></button>`;
+
+                tabelBody.innerHTML += `<tr>
+                    <td class="ps-4 fw-bold">${item.tiket}</td>
+                    <td class="fw-bold text-secondary">${tglDisplay}</td>
+                    <td><strong>${item.nama}</strong><br><small class="text-muted">${item.whatsapp}</small></td>
+                    <td>${item.unit}</td>
+                    <td>${item.kendala}</td>
+                    <td class="fw-bold text-dark">${formatTotalBiaya}</td>
+                    <td class="text-center"><span class="badge ${item.status === 'Selesai' ? 'bg-success' : 'bg-warning text-dark'} badge-status">${item.status}</span></td>
+                    <td class="text-center">${aksi}</td>
+                </tr>`;
+            });
+            updateStats();
+        }
+
+        function updateStats() {
+            let list = JSON.parse(localStorage.getItem('dataServiceLaptop')) || [];
+            let proses = list.filter(i => i.status === 'Dikerjakan').length;
+            let selesai = list.filter(i => i.status === 'Selesai').length;
+            document.getElementById('statProses').innerText = proses.toString().padStart(2, '0') + " Unit";
+            document.getElementById('statSelesai').innerText = selesai.toString().padStart(2, '0') + " Unit";
+            document.getElementById('statTotal').innerText = list.length.toString().padStart(2, '0') + " Unit";
+        }
+
+        document.getElementById('inputCari').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            Array.from(document.getElementById('tabelBody').rows).forEach(tr => {
+                tr.style.display = tr.cells[2].textContent.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+
+        function bukaModalEdit(index) {
+            let item = JSON.parse(localStorage.getItem('dataServiceLaptop'))[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editTiket').value = item.tiket;
+            document.getElementById('editTanggal').value = item.tanggal || new Date().toISOString().split('T')[0];
+            document.getElementById('editNama').value = item.nama;
+            document.getElementById('editUnit').value = item.unit;
+            document.getElementById('editBiayaJasa').value = item.biayaJasa || 0;
+            document.getElementById('editBiayaPart').value = item.biayaPart || 0;
+            document.getElementById('editStatus').value = item.status;
+            new bootstrap.Modal(document.getElementById('modalEdit')).show();
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let index = document.getElementById('editIndex').value;
+            let list = JSON.parse(localStorage.getItem('dataServiceLaptop'));
+            list[index].nama = document.getElementById('editNama').value;
+            list[index].tanggal = document.getElementById('editTanggal').value;
+            list[index].unit = document.getElementById('editUnit').value;
+            list[index].biayaJasa = document.getElementById('editBiayaJasa').value;
+            list[index].biayaPart = document.getElementById('editBiayaPart').value;
+            list[index].status = document.getElementById('editStatus').value;
+            localStorage.setItem('dataServiceLaptop', JSON.stringify(list));
+            location.reload();
+        });
+
+        function cetakNota(index) {
+            localStorage.setItem('jenisNotaAktif', 'Laptop');
+            localStorage.setItem('indexNotaAktif', index);
+            window.location.href = "invoice.html";
+        }
+
+        function hapusData(index) {
+            if (confirm("Hapus data ini?")) {
+                let list = JSON.parse(localStorage.getItem('dataServiceLaptop'));
+                list.splice(index, 1);
+                localStorage.setItem('dataServiceLaptop', JSON.stringify(list));
+                loadData();
+            }
+        }
+
+        if (session.role === 'Teknisi') {
+            document.querySelector('a[href="laporan.html"]').style.display = 'none';
+            document.querySelector('a[href="invoice.html"]').style.display = 'none';
+        }
+
+        window.onload = initData;
+    </script>
+</body>
+</html>

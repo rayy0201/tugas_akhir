@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --accent-color: #4facfe;
+            --bg-light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+        }
+
+        .top-bar {
+            background-color: #000;
+            color: white;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 80px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            z-index: 1020;
+        }
+
+        .nav-link {
+            padding: 12px 25px;
+            color: #0c3c5d;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: #f0f7ff;
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 100px 30px 40px;
+        }
+
+        .invoice-card {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 40px;
+        }
+
+        .invoice-header {
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .table-invoice thead th {
+            background-color: #f8fafc;
+            border: none;
+            color: #64748b;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .total-section {
+            background-color: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        /* Print Mode */
+        @media print {
+            .sidebar, .top-bar, .btn-print-group {
+                display: none !important;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            .invoice-card {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin-top: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-bar">
+        <div class="fw-800">BSC COM</div>
+        <div class="user-profile small fw-bold" id="userDisplayProfile">ADMIN / RAYNALDI</div>
+    </nav>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link active"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="login.html" class="nav-link text-danger fw-bold"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="container-fluid">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 btn-print-group">
+                <h2 class="fw-800 m-0 text-dark">Invoice Penjualan</h2>
+                <button onclick="window.print()" class="btn btn-dark px-4 py-2 rounded-3 shadow-sm">
+                    <i class="bi bi-printer me-2"></i>Cetak Invoice
+                </button>
+            </div>
+
+            <div class="invoice-card">
+                <div class="invoice-header d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="fw-900 m-0" style="color: var(--accent-color);">BSC COM</h1>
+                        <p class="text-muted small">Solusi Servis Laptop & Komputer Terpercaya</p>
+                    </div>
+                    <div class="text-end">
+                        <h4 class="fw-bold m-0">INVOICE</h4>
+                        <p class="text-muted mb-0 fw-bold text-dark" id="invoiceId">#INV-2026-xxxx</p>
+                        <p class="text-muted small" id="invoiceDate">Tanggal Masuk: -</p>
+                    </div>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-md-6">
+                        <p class="text-muted small text-uppercase fw-bold mb-1">Ditagihkan Kepada:</p>
+                        <h5 class="fw-bold m-0" id="clientName">Nama Pelanggan</h5>
+                        <p class="text-muted small m-0" id="clientCategory">Kategori Pelanggan</p>
+                        <p class="text-muted small" id="clientContact">Kontak Telepon</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <p class="text-muted small text-uppercase fw-bold mb-1">Metode Pembayaran:</p>
+                        <h5 class="fw-bold m-0">Transfer Bank / E-Wallet</h5>
+                        <p class="text-muted small">Mandiri: 123-xxxx-xxx<br>DANA/Gopay: 0812-xxxx</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-invoice align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-0">Deskripsi Layanan / Barang</th>
+                                <th class="text-center">Jumlah</th>
+                                <th class="text-end">Harga Jual</th>
+                                <th class="text-end pe-0">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row justify-content-end mt-5">
+                    <div class="col-md-5">
+                        <div class="total-section">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Subtotal</span>
+                                <span class="fw-bold text-dark" id="subtotalCost">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                                <span class="text-muted">Biaya Operasional Toko</span>
+                                <span class="fw-bold text-dark" id="adminCost">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold m-0 text-dark">Total Bayar</h5>
+                                <h4 class="fw-900 m-0" style="color: var(--accent-color);" id="grandTotalCost">Rp 0</h4>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="small text-muted italic">Terima kasih telah mempercayakan servis Anda kepada kami!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Fungsi proteksi halaman & pengecekan session hak akses
+        function checkSessionAccess() {
+            const session = JSON.parse(localStorage.getItem('sessionUser'));
+
+            if (!session) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Tampilkan info User secara dinamis di Navbar Top
+            if (session.username && session.role) {
+                document.getElementById('userDisplayProfile').innerText = `${session.role} / ${session.username}`.toUpperCase();
+            }
+
+            // Batasi tampilan jika Teknisi nekat mengakses file ini lewat URL direct
+            if (session.role === 'Teknisi') {
+                const menuLaporan = document.querySelector('a[href="laporan.html"]');
+                if (menuLaporan) menuLaporan.style.display = 'none';
+
+                const menuInvoice = document.querySelector('a[href="invoice.html"]');
+                if (menuInvoice) menuInvoice.style.display = 'none';
+            }
+        }
+
+        // Fungsi memuat data Nota dari Local Storage
+        function loadInvoiceData() {
+            let indexAktif = localStorage.getItem('indexNotaAktif');
+            let jenisNota = localStorage.getItem('jenisNotaAktif'); 
+
+            let listLaptop = JSON.parse(localStorage.getItem('dataServiceLaptop')) || [];
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            let selectedData = null;
+
+            if (indexAktif === null) {
+                if (listPC.length > 0 && jenisNota === 'PC') {
+                    selectedData = listPC[listPC.length - 1];
+                } else if (listLaptop.length > 0) {
+                    selectedData = listLaptop[listLaptop.length - 1];
+                    jenisNota = 'Laptop';
+                } else if (listPC.length > 0) {
+                    selectedData = listPC[listPC.length - 1];
+                    jenisNota = 'PC';
+                }
+            } else {
+                if (jenisNota === 'PC') {
+                    selectedData = listPC[indexAktif];
+                } else {
+                    selectedData = listLaptop[indexAktif];
+                    jenisNota = 'Laptop';
+                }
+            }
+
+            if (selectedData) {
+                document.getElementById('invoiceId').innerText = "#INV-2026-" + (selectedData.tiket || selectedData.antrean || "").replace('#', '');
+                document.getElementById('clientName').innerText = selectedData.nama || selectedData.pemilik;
+                document.getElementById('clientCategory').innerText = selectedData.kategori || "Personal Laptop Customer";
+                document.getElementById('clientContact').innerText = selectedData.whatsapp || selectedData.kontak || "No WhatsApp Terdaftar";
+
+                if (selectedData.tanggal) {
+                    const formatOpsi = { year: 'numeric', month: 'long', day: 'numeric' };
+                    let tglConvert = new Date(selectedData.tanggal);
+                    document.getElementById('invoiceDate').innerText = "Tanggal Masuk: " + tglConvert.toLocaleDateString('id-ID', formatOpsi);
+                } else {
+                    document.getElementById('invoiceDate').innerText = "Tanggal Masuk: -";
+                }
+
+                const tableBody = document.getElementById('invoiceTableBody');
+                let detailLayanan = "";
+                let biayaAdmin = 2500;
+
+                let hargaJasa = parseInt(selectedData.biayaJasa) || 0;
+                let hargaPart = parseInt(selectedData.biayaPart) || 0;
+
+                if (jenisNota === 'PC') {
+                    detailLayanan = `
+                        <tr>
+                            <td class="ps-0">
+                                <div class="fw-bold">Pengecekan Kendala & Troubleshooting Desktop (PC)</div>
+                                <small class="text-muted">Unit: ${selectedData.unit} (${selectedData.proc || 'Standard Proc'} / ${selectedData.ram || 'Standard RAM'})</small><br>
+                                <small class="text-muted text-danger">Kendala Utama: ${selectedData.masalah}</small>
+                            </td>
+                            <td class="text-center">1</td>
+                            <td class="text-end">Rp ${hargaJasa.toLocaleString('id-ID')}</td>
+                            <td class="text-end pe-0 fw-bold">Rp ${hargaJasa.toLocaleString('id-ID')}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">
+                                <div class="fw-bold">Biaya Komponen / Penggantian Sparepart PC</div>
+                                <small class="text-muted">Layanan Pemasangan Hardware Internal CPU</small>
+                            </td>
+                            <td class="text-center">1</td>
+                            <td class="text-end">Rp ${hargaPart.toLocaleString('id-ID')}</td>
+                            <td class="text-end pe-0 fw-bold">Rp ${hargaPart.toLocaleString('id-ID')}</td>
+                        </tr>
+                    `;
+                } else {
+                    detailLayanan = `
+                        <tr>
+                            <td class="ps-0">
+                                <div class="fw-bold">Pengecekan Komponen & Jasa Perbaikan Laptop</div>
+                                <small class="text-muted">Unit Perangkat: ${selectedData.unit}</small><br>
+                                <small class="text-muted">Kendala Utama: ${selectedData.kendala}</small>
+                            </td>
+                            <td class="text-center">1</td>
+                            <td class="text-end">Rp ${hargaJasa.toLocaleString('id-ID')}</td>
+                            <td class="text-end pe-0 fw-bold">Rp ${hargaJasa.toLocaleString('id-ID')}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">
+                                <div class="fw-bold">Biaya Penggantian Komponen Hardware / Sparepart Laptop</div>
+                                <small class="text-muted">Main Replacement Charge (BSC COM)</small>
+                            </td>
+                            <td class="text-center">1</td>
+                            <td class="text-end">Rp ${hargaPart.toLocaleString('id-ID')}</td>
+                            <td class="text-end pe-0 fw-bold">Rp ${hargaPart.toLocaleString('id-ID')}</td>
+                        </tr>
+                    `;
+                }
+
+                tableBody.innerHTML = detailLayanan;
+                
+                let subtotal = hargaJasa + hargaPart;
+                let grandTotal = subtotal + biayaAdmin;
+
+                document.getElementById('subtotalCost').innerText = "Rp " + subtotal.toLocaleString('id-ID');
+                document.getElementById('adminCost').innerText = "Rp " + biayaAdmin.toLocaleString('id-ID');
+                document.getElementById('grandTotalCost').innerText = "Rp " + grandTotal.toLocaleString('id-ID');
+            } else {
+                document.getElementById('invoiceTableBody').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada transaksi servis yang dipilih untuk dicetak.</td></tr>';
+            }
+        }
+
+        // Jalankan semua fungsi saat dokumen selesai dimuat
+        window.onload = function() {
+            checkSessionAccess();
+            loadInvoiceData();
+        };
+    </script>
+</body>
+</html>

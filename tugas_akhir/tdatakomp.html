@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barang Masuk PC - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --accent-color: #4facfe;
+            --bg-light: #f8fafc;
+            --text-dark: #0c3c5d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: #000;
+            color: white;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 80px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            z-index: 1020;
+        }
+
+        .nav-link {
+            padding: 12px 25px;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link.active {
+            background-color: #f0f7ff;
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 100px 30px 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Form Styling */
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            background-color: #fcfdfe;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 12px 40px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 8px 20px rgba(58, 123, 213, 0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="fw-800">BSC COM</div>
+        <div class="small fw-bold text-uppercase" id="displayUserInfo">ADMIN / PC INTAKE</div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link active"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="#" class="nav-link text-danger fw-bold" onclick="logoutSesi()"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="form-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="dtservicekomputer.html" class="btn btn-light rounded-circle"><i class="bi bi-chevron-left"></i></a>
+                <h3 class="fw-800 m-0">Input Barang Masuk (PC)</h3>
+            </div>
+
+            <form id="pcServiceForm">
+                <div class="section-title">Informasi Pelanggan</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Nomor Antrean</label>
+                        <input type="text" id="noAntrean" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Tanggal Masuk</label>
+                        <input type="date" id="tanggalMasuk" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Nama Pemilik / Instansi</label>
+                        <input type="text" id="namaPemilik" class="form-control" placeholder="Contoh: PT Global Wong Perkasa" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Kategori Client</label>
+                        <select id="kategoriClient" class="form-select">
+                            <option value="Personal Gaming">Personal Gaming</option>
+                            <option value="Office / Corporate">Office / Corporate</option>
+                            <option value="Warnet / iCafe">Warnet / iCafe</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small fw-bold">Kontak (WA)</label>
+                        <input type="tel" id="noKontak" class="form-control" placeholder="0812xxxx" required>
+                    </div>
+                </div>
+
+                <div class="section-title">Spesifikasi & Kendala</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label small fw-bold">Tipe Unit</label>
+                        <input type="text" id="tipeUnit" class="form-control" placeholder="Contoh: PC Rakitan / Dell Optiplex / HP AIO" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Processor</label>
+                        <input type="text" id="processor" class="form-control" placeholder="Contoh: i5-12400F">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">RAM</label>
+                        <input type="text" id="ram" class="form-control" placeholder="Contoh: 16GB DDR4">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">VGA / GPU</label>
+                        <input type="text" id="vga" class="form-control" placeholder="Contoh: RTX 3060">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Masalah Utama</label>
+                        <textarea id="masalah" class="form-control" rows="3" placeholder="Deskripsikan gejala kerusakan secara detail..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex justify-content-end gap-3">
+                    <button type="button" class="btn btn-light px-4 fw-bold" onclick="window.location.href='dtservicekomputer.html'">BATAL</button>
+                    <button type="submit" class="btn btn-submit shadow-sm">SIMPAN DATA</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. Validasi Sesi Login Akun
+        const session = JSON.parse(localStorage.getItem('sessionUser'));
+        if (!session) {
+            window.location.href = "login.html";
+        } else {
+            // Render Nama Operator Aktif di Top Bar secara Dinamis
+            document.getElementById('displayUserInfo').innerText = `${session.username.toUpperCase()} / PC INTAKE`;
+        }
+
+        // 2. Fungsi generate nomor antrean PC otomatis berurutan dan tanggal otomatis hari ini
+        function initFormOtomatis() {
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            
+            // Logika generate nomor urut agar berlanjut dari data yang sudah ada
+            let nomorUrut = listPC.length + 102; 
+            if (listPC.length > 0) {
+                let dataTerakhir = listPC[listPC.length - 1];
+                let angkaTerakhir = parseInt(dataTerakhir.antrean.replace('#PC-', ''));
+                if (!isNaN(angkaTerakhir)) {
+                    nomorUrut = angkaTerakhir + 1;
+                }
+            }
+
+            document.getElementById('noAntrean').value = `#PC-${nomorUrut}`;
+
+            // Set Input Tanggal otomatis ke tanggal hari ini
+            let hariIni = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggalMasuk').value = hariIni;
+        }
+
+        // Jalankan nomor otomatis saat form dibuka
+        window.onload = initFormOtomatis;
+
+        // 3. Tangkap event submit data
+        document.getElementById('pcServiceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Kumpulkan data komponen dari form inputan
+            const pcBaru = {
+                antrean: document.getElementById('noAntrean').value,
+                tanggal: document.getElementById('tanggalMasuk').value, 
+                pemilik: document.getElementById('namaPemilik').value,
+                kategori: document.getElementById('kategoriClient').value,
+                kontak: document.getElementById('noKontak').value,
+                unit: document.getElementById('tipeUnit').value,
+                proc: document.getElementById('processor').value,
+                ram: document.getElementById('ram').value,
+                vga: document.getElementById('vga').value,
+                masalah: document.getElementById('masalah').value,
+                biayaJasa: 150000, // Nilai standard default awal untuk menjaga presisi hitungan invoice & laporan
+                biayaPart: 0,
+                status: "Pengecekan" // Status default awal barang baru masuk
+            };
+
+            // Ambil data array lama di LocalStorage (jika ada)
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            
+            // Tambahkan data PC baru ke dalam list array
+            listPC.push(pcBaru);
+
+            // Simpan kembali array data terbaru ke LocalStorage browser
+            localStorage.setItem('dataServiceKomputer', JSON.stringify(listPC));
+
+            alert("Data Service PC & Tanggal Masuk Berhasil Disimpan!");
+            
+            // Redirect kembali ke halaman tabel daftar komputer utama
+            window.location.href = "dtservicekomputer.html";
+        });
+
+        // 4. Fungsi Logout Destruksi Sesi
+        function logoutSesi() {
+            if (confirm("Apakah Anda yakin ingin keluar dari sistem?")) {
+                localStorage.removeItem('sessionUser');
+                window.location.href = "login.html";
+            }
+        }
+
+        // 5. Proteksi Visibilitas Menu Berbasis Hak Akses Peran (Role)
+        if (session && session.role === 'Teknisi') {
+            const menuLaporan = document.querySelector('a[href="laporan.html"]');
+            if (menuLaporan) menuLaporan.style.display = 'none';
+            
+            const menuInvoice = document.querySelector('a[href="invoice.html"]');
+            if (menuInvoice) menuInvoice.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

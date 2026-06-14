@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Barang - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --accent-color: #4facfe;
+            --bg-light: #f0f9ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+        }
+
+        .top-bar {
+            background-color: #000;
+            color: white;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 80px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            z-index: 1020;
+        }
+
+        .nav-link {
+            padding: 12px 25px;
+            color: #0c3c5d;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: #f0f7ff;
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 100px 30px 40px;
+        }
+
+        .inventory-card {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 116, 217, 0.05);
+            overflow: hidden;
+        }
+
+        .btn-fresh {
+            background: linear-gradient(135deg, #7ad3ff 0%, #4facfe 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 10px 20px;
+        }
+
+        .stock-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .nav-link span { display: none; }
+            .main-wrapper { margin-left: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-bar">
+        <div class="fw-800">BSC COM</div>
+        <div class="small fw-bold text-uppercase" id="displayUserInfo">RAYNALDI / INVENTORY</div>
+    </nav>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link active"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="#" class="nav-link text-danger fw-bold" onclick="logoutSesi()"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="container-fluid">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-800 m-0">Gudang Sparepart</h2>
+                    <p class="text-muted small">Pantau ketersediaan komponen servis BSC COM.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-dark rounded-3 px-3" onclick="exportKeExcel()">
+                        <i class="bi bi-download me-2"></i>Export Excel
+                    </button>
+                    <a href="tdatastok.html" class="btn btn-fresh shadow-sm d-flex align-items-center"><i class="bi bi-plus-lg me-2"></i>Barang Baru</a>
+                </div>
+            </div>
+
+            <div class="inventory-card">
+                <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 fw-bold">Daftar Barang Aktif</h5>
+                    <div class="input-group" style="width: 300px;">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-filter"></i></span>
+                        <select class="form-select border-start-0 ps-0" id="filterKategori" onchange="renderStokTable()">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Storage">Storage (SSD/HDD)</option>
+                            <option value="Memory">Memory (RAM)</option>
+                            <option value="Aksesoris">Aksesoris / Thermal</option>
+                            <option value="Layar">Layar / LCD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="small text-muted text-uppercase">
+                                <th class="ps-4 py-3">Kode Barang</th>
+                                <th class="py-3">Tanggal Masuk</th>
+                                <th class="py-3">Nama Komponen</th>
+                                <th class="py-3">Kategori</th>
+                                <th class="py-3 text-center">Stok</th>
+                                <th class="py-3">Harga Jual</th>
+                                <th class="py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stokTabelBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 bg-light text-center">
+                    <small class="text-muted fw-bold text-uppercase" id="infoTotalKomponen">MENAMPILKAN 0 JENIS KOMPONEN</small>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. Validasi Sesi Login Akun
+        const session = JSON.parse(localStorage.getItem('sessionUser'));
+        if (!session) {
+            window.location.href = "login.html";
+        } else {
+            // Render Nama Operator Aktif di Top Bar secara Dinamis
+            document.getElementById('displayUserInfo').innerText = `${session.username.toUpperCase()} / INVENTORY`;
+        }
+
+        // 2. Data Dummy Awal Gudang Sparepart
+        const defaultStokData = [
+            { kode: "BRG-SSD-01", tanggal: "2026-05-01", nama: "SSD Samsung 980 NVMe 500GB", kategori: "Storage", stok: "15", harga: "Rp 850.000", catatan: "" },
+            { kode: "BRG-RAM-04", tanggal: "2026-05-02", nama: "Corsair Vengeance LPX 8GB DDR4", kategori: "Memory", stok: "2", harga: "Rp 450.000", catatan: "" },
+            { kode: "BRG-THR-01", tanggal: "2026-05-03", nama: "Thermal Paste DeepCool Z5", kategori: "Aksesoris", stok: "5", harga: "Rp 75.000", catatan: "" }
+        ];
+
+        function initStokData() {
+            if (!localStorage.getItem('gudangStokBarang')) {
+                localStorage.setItem('gudangStokBarang', JSON.stringify(defaultStokData));
+            }
+            renderStokTable();
+        }
+
+        // 3. Prosedur Render Data Komponen ke Tabel Web
+        function renderStokTable() {
+            const tabelBody = document.getElementById('stokTabelBody');
+            tabelBody.innerHTML = ""; 
+
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+            let kategoriTerpilih = document.getElementById('filterKategori').value;
+            let counterData = 0;
+
+            listStok.forEach(function(item) {
+                if (kategoriTerpilih !== "Semua" && item.kategori !== kategoriTerpilih) {
+                    return; 
+                }
+
+                counterData++;
+                let stokAngka = parseInt(item.stok);
+                
+                let indicatorClass = "bg-success"; 
+                let textStyle = "text-dark";
+
+                if (stokAngka <= 2) {
+                    indicatorClass = "bg-danger"; 
+                    textStyle = "text-danger fw-bold";
+                } else if (stokAngka <= 10) {
+                    indicatorClass = "bg-warning"; 
+                }
+
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+
+                let rowHTML = `
+                    <tr>
+                        <td class="ps-4 fw-bold">${item.kode}</td>
+                        <td class="fw-bold text-secondary">${tglDisplay}</td>
+                        <td>${item.nama}</td>
+                        <td>${item.kategori}</td>
+                        <td class="text-center">
+                            <span class="stock-indicator ${indicatorClass}"></span>
+                            <span class="${textStyle}">${item.stok} Unit</span>
+                        </td>
+                        <td>${item.harga}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-light border text-success me-1" onclick="tambahStokCepat('${item.kode}')" title="Tambah Stok">
+                                <i class="bi bi-plus-square-fill"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light border text-warning me-3" onclick="kurangiStokCepat('${item.kode}')" title="Kurangi Stok">
+                                <i class="bi bi-minus-square-fill"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light border text-danger" onclick="hapusKomponen('${item.kode}')" title="Hapus Barang">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tabelBody.innerHTML += rowHTML;
+            });
+
+            document.getElementById('infoTotalKomponen').innerText = `MENAMPILKAN ${counterData} JENIS KOMPONEN`;
+        }
+
+        // 4. Manajemen Kontrol Perubahan Jumlah Stok Cepat
+        function tambahStokCepat(kodeBarang) {
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+            let index = listStok.findIndex(item => item.kode === kodeBarang);
+            
+            if (index !== -1) {
+                let currentStok = parseInt(listStok[index].stok);
+                listStok[index].stok = (currentStok + 1).toString();
+                localStorage.setItem('gudangStokBarang', JSON.stringify(listStok));
+                renderStokTable();
+            }
+        }
+
+        function kurangiStokCepat(kodeBarang) {
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+            let index = listStok.findIndex(item => item.kode === kodeBarang);
+            
+            if (index !== -1) {
+                let currentStok = parseInt(listStok[index].stok);
+                
+                if (currentStok > 0) {
+                    listStok[index].stok = (currentStok - 1).toString();
+                    localStorage.setItem('gudangStokBarang', JSON.stringify(listStok));
+                    renderStokTable();
+                } else {
+                    alert("Gagal mengurangi! Stok komponen sudah habis (0 Unit).");
+                }
+            }
+        }
+
+        // 5. Prosedur Eliminasi Komponen dari Gudang
+        function hapusKomponen(kodeBarang) {
+            if (confirm("Apakah Anda yakin ingin menghapus sparepart ini dari gudang?")) {
+                let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+                listStok = listStok.filter(item => item.kode !== kodeBarang);
+                localStorage.setItem('gudangStokBarang', JSON.stringify(listStok));
+                renderStokTable();
+            }
+        }
+
+        // 6. Ekspor Data Gudang Komponen ke Excel (.xlsx)
+        function exportKeExcel() {
+            let listStok = JSON.parse(localStorage.getItem('gudangStokBarang')) || [];
+            
+            if (listStok.length === 0) {
+                alert("Tidak ada data komponen yang bisa di-export!");
+                return;
+            }
+
+            let dataExcel = listStok.map(function(item) {
+                return {
+                    "Kode Barang": item.kode,
+                    "Tanggal Masuk": item.tanggal || "-",
+                    "Nama Komponen / Sparepart": item.nama,
+                    "Kategori": item.kategori,
+                    "Jumlah Stok (Unit)": parseInt(item.stok),
+                    "Harga Jual": item.harga,
+                    "Catatan / Spesifikasi": item.catatan || "-"
+                };
+            });
+
+            let worksheet = XLSX.utils.json_to_sheet(dataExcel);
+            let workbook = XLSX.utils.book_new();
+            XXLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Stok");
+            XXLSX.writeFile(workbook, "Laporan_Stok_Gudang_BSC_COM.xlsx");
+        }
+
+        // 7. Fungsi Logout Destruksi Sesi
+        function logoutSesi() {
+            if (confirm("Apakah Anda yakin ingin keluar dari sistem?")) {
+                localStorage.removeItem('sessionUser');
+                window.location.href = "login.html";
+            }
+        }
+
+        // 8. Proteksi Visibilitas Menu Berbasis Hak Akses Peran (Role)
+        if (session && session.role === 'Teknisi') {
+            const menuLaporan = document.querySelector('a[href="laporan.html"]');
+            if (menuLaporan) menuLaporan.style.display = 'none';
+            
+            const menuInvoice = document.querySelector('a[href="invoice.html"]');
+            if (menuInvoice) menuInvoice.style.display = 'none';
+        }
+
+        window.onload = initStokData;
+    </script>
+</body>
+</html>

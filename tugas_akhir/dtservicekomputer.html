@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Service Komputer - BSC COM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --sidebar-width: 260px; --accent-color: #4facfe; --bg-light: #f8fafc; --text-dark: #0c3c5d; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-dark); margin: 0; }
+        .top-bar { background-color: #000; color: white; padding: 0 30px; display: flex; justify-content: space-between; align-items: center; height: 60px; position: fixed; top: 0; width: 100%; z-index: 1030; }
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; top: 0; left: 0; padding-top: 80px; box-shadow: 2px 0 15px rgba(0,0,0,0.05); z-index: 1020; }
+        .nav-link { padding: 12px 25px; color: var(--text-dark); font-weight: 600; display: flex; align-items: center; gap: 15px; text-transform: uppercase; font-size: 0.85rem; transition: all 0.3s; border-left: 4px solid transparent; }
+        .nav-link:hover, .nav-link.active { background-color: #f0f7ff; color: var(--accent-color); border-left: 4px solid var(--accent-color); }
+        .main-wrapper { margin-left: var(--sidebar-width); padding: 100px 30px 40px; }
+        .service-card { background: white; border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.02); overflow: hidden; }
+        .btn-custom { border-radius: 10px; font-weight: 700; padding: 10px 20px; transition: 0.3s; }
+        .btn-add-pc { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border: none; color: white; }
+        .pc-spec-tag { font-size: 0.7rem; background: #eef2ff; color: #4f46e5; padding: 2px 8px; border-radius: 4px; margin-right: 5px; display: inline-block; margin-top: 4px; }
+        @media (max-width: 768px) { .sidebar { width: 70px; } .nav-link span { display: none; } .main-wrapper { margin-left: 70px; } }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="fw-800">BSC COM</div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="small fw-bold">ADMIN / RAYNALDI</span>
+            <i class="bi bi-pc-display-horizontal fs-5"></i>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="nav flex-column">
+            <a href="dtservice.html" class="nav-link"><i class="bi bi-laptop"></i> <span>Service Laptop</span></a>
+            <a href="dtservicekomputer.html" class="nav-link active"><i class="bi bi-pc-display"></i> <span>Service Komputer</span></a>
+            <a href="invoice.html" class="nav-link"><i class="bi bi-receipt"></i> <span>Invoice</span></a>
+            <a href="stok_barang.html" class="nav-link"><i class="bi bi-box-seam"></i> <span>Stok Barang</span></a>
+            <a href="laporan.html" class="nav-link"><i class="bi bi-file-earmark-bar-graph"></i> <span>Laporan</span></a>
+            <a href="login.html" class="nav-link text-danger fw-bold"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-800 m-0">Data Service Komputer (PC)</h2>
+                    <p class="text-muted small">Manajemen antrean perbaikan unit Desktop & CPU.</p>
+                </div>
+                <a href="tdatakomp.html"><button class="btn btn-custom btn-add-pc shadow-sm">
+                    <i class="bi bi-plus-lg me-2"></i>BARANG MASUK
+                </button></a>
+            </div>
+
+            <div class="service-card mt-4">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-white">
+                    <h5 class="m-0 fw-bold">Daftar Antrean PC</h5>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="filterStatus" style="width: 150px;" onchange="renderPCTable()">
+                            <option value="Semua">Semua Status</option>
+                            <option value="Antre">Antre</option>
+                            <option value="Pengecekan">Pengecekan</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                        <div class="input-group" style="width: 250px;">
+                            <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search"></i></span>
+                            <input type="text" id="inputCari" class="form-control border-start-0 ps-0" placeholder="Cari Pelanggan...">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small text-uppercase">
+                                <th class="ps-4 py-3">No. Antrean</th>
+                                <th class="py-3">Tanggal Masuk</th>
+                                <th class="py-3">Pemilik</th>
+                                <th class="py-3">Spesifikasi / Unit</th>
+                                <th class="py-3">Masalah</th>
+                                <th class="py-3">TOTAL BIAYA</th>
+                                <th class="py-3 text-center">Status</th>
+                                <th class="py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pcTabelBody"></tbody>
+                    </table>
+                </div>
+                <div class="p-3 bg-light text-center">
+                    <small class="text-muted text-uppercase fw-bold" id="infoTotalData" style="letter-spacing: 2px;">Menampilkan 0 Data Terbaru</small>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="modalEditPC" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 15px;">
+                <div class="modal-header border-0 pt-4 px-4">
+                    <h5 class="fw-bold m-0" style="color: var(--text-dark);">Edit Data Antrean PC</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body px-4 pb-4">
+                    <form id="editPCForm">
+                        <input type="hidden" id="editIndex">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">No. Antrean</label>
+                            <input type="text" id="editAntrean" class="form-control bg-light" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Tanggal Masuk</label>
+                            <input type="date" id="editTanggal" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Nama Pemilik</label>
+                            <input type="text" id="editPemilik" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Spesifikasi / Unit</label>
+                            <input type="text" id="editUnit" class="form-control" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Processor</label>
+                                <input type="text" id="editProc" class="form-control">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">RAM</label>
+                                <input type="text" id="editRam" class="form-control">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">VGA / GPU</label>
+                            <input type="text" id="editVga" class="form-control">
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Biaya Jasa (Rp)</label>
+                                <input type="number" id="editBiayaJasa" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Biaya Sparepart (Rp)</label>
+                                <input type="number" id="editBiayaPart" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Status</label>
+                            <select id="editStatus" class="form-select">
+                                <option value="Pengecekan">Pengecekan</option>
+                                <option value="Antre">Antre</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border: none;">Simpan Perubahan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const session = JSON.parse(localStorage.getItem('sessionUser'));
+        if (!session) window.location.href = "login.html";
+
+        function initPCData() {
+            if (!localStorage.getItem('dataServiceKomputer')) {
+                localStorage.setItem('dataServiceKomputer', JSON.stringify([
+                    { antrean: "#PC-102", tanggal: "2026-05-06", pemilik: "Rendy Pratama", kategori: "Gaming", unit: "PC i5", masalah: "Blue Screen", biayaJasa: 150000, biayaPart: 100000, status: "Pengecekan" }
+                ]));
+            }
+            renderPCTable();
+        }
+
+        function renderPCTable() {
+            const tabelBody = document.getElementById('pcTabelBody');
+            const filter = document.getElementById('filterStatus').value;
+            tabelBody.innerHTML = ""; 
+            let listPC = JSON.parse(localStorage.getItem('dataServiceKomputer')) || [];
+            
+            let dataTerfilter = listPC.filter(item => filter === "Semua" || item.status === filter);
+            
+            dataTerfilter.forEach(function(item) {
+                let originalIndex = listPC.findIndex(i => i.antrean === item.antrean);
+                let badgeStyle = item.status === "Selesai" ? "bg-success" : (item.status === "Menunggu Part" ? "bg-secondary" : "bg-info");
+                let total = parseInt(item.biayaJasa || 0) + parseInt(item.biayaPart || 0);
+                
+                let tglDisplay = item.tanggal ? item.tanggal.split('-').reverse().join('-') : '-';
+                
+                let aksi = `<button class="btn btn-sm btn-outline-primary me-1" onclick="bukaModalEditPC(${originalIndex})"><i class="bi bi-pencil-square"></i></button>
+                            <button class="btn btn-sm btn-outline-dark me-1" onclick="cetakNotaPC(${originalIndex})"><i class="bi bi-printer"></i></button>`;
+                if(session.role === 'Admin') aksi += `<button class="btn btn-sm btn-outline-danger" onclick="hapusPCData(${originalIndex})"><i class="bi bi-trash"></i></button>`;
+
+                tabelBody.innerHTML += `<tr>
+                    <td class="ps-4 fw-bold">${item.antrean}</td>
+                    <td class="fw-bold text-secondary">${tglDisplay}</td>
+                    <td><strong>${item.pemilik}</strong></td>
+                    <td>${item.unit}</td>
+                    <td>${item.masalah}</td>
+                    <td class="fw-bold">Rp ${total.toLocaleString('id-ID')}</td>
+                    <td class="text-center"><span class="badge ${badgeStyle} rounded-pill px-3">${item.status}</span></td>
+                    <td class="text-center">${aksi}</td>
+                </tr>`;
+            });
+            document.getElementById('infoTotalData').innerText = `Menampilkan ${dataTerfilter.length} Data`;
+        }
+
+        document.getElementById('inputCari').addEventListener('keyup', function() {
+            let val = this.value.toLowerCase();
+            Array.from(document.getElementById('pcTabelBody').rows).forEach(tr => {
+                tr.style.display = tr.cells[2].textContent.toLowerCase().includes(val) ? "" : "none";
+            });
+        });
+
+        function bukaModalEditPC(index) {
+            let item = JSON.parse(localStorage.getItem('dataServiceKomputer'))[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editAntrean').value = item.antrean;
+            document.getElementById('editTanggal').value = item.tanggal || new Date().toISOString().split('T')[0];
+            document.getElementById('editPemilik').value = item.pemilik;
+            document.getElementById('editUnit').value = item.unit;
+            document.getElementById('editProc').value = item.proc || '';
+            document.getElementById('editRam').value = item.ram || '';
+            document.getElementById('editVga').value = item.vga || '';
+            document.getElementById('editBiayaJasa').value = item.biayaJasa || 0;
+            document.getElementById('editBiayaPart').value = item.biayaPart || 0;
+            document.getElementById('editStatus').value = item.status;
+            new bootstrap.Modal(document.getElementById('modalEditPC')).show();
+        }
+
+        document.getElementById('editPCForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let index = document.getElementById('editIndex').value;
+            let list = JSON.parse(localStorage.getItem('dataServiceKomputer'));
+            list[index].pemilik = document.getElementById('editPemilik').value;
+            list[index].tanggal = document.getElementById('editTanggal').value;
+            list[index].unit = document.getElementById('editUnit').value;
+            list[index].proc = document.getElementById('editProc').value;
+            list[index].ram = document.getElementById('editRam').value;
+            list[index].vga = document.getElementById('editVga').value;
+            list[index].biayaJasa = document.getElementById('editBiayaJasa').value;
+            list[index].biayaPart = document.getElementById('editBiayaPart').value;
+            list[index].status = document.getElementById('editStatus').value;
+            localStorage.setItem('dataServiceKomputer', JSON.stringify(list));
+            location.reload();
+        });
+
+        function cetakNotaPC(index) {
+            localStorage.setItem('jenisNotaAktif', 'PC');
+            localStorage.setItem('indexNotaAktif', index);
+            window.location.href = "invoice.html";
+        }
+
+        function hapusPCData(index) {
+            if (confirm("Hapus data PC ini?")) {
+                let list = JSON.parse(localStorage.getItem('dataServiceKomputer'));
+                list.splice(index, 1);
+                localStorage.setItem('dataServiceKomputer', JSON.stringify(list));
+                renderPCTable();
+            }
+        }
+
+        if (session.role === 'Teknisi') {
+            document.querySelector('a[href="laporan.html"]').style.display = 'none';
+            document.querySelector('a[href="invoice.html"]').style.display = 'none';
+        }
+
+        window.onload = initPCData;
+    </script>
+</body>
+</html>
